@@ -264,9 +264,9 @@
 
         <div class="field">
           <label for="inputHandle">3. YouTube Handle <span class="required-mark">*</span></label>
-          <input type="text" id="inputHandle" placeholder="例如：@hikaru_yt" required />
-          <div class="field-hint">請務必以 <strong>@</strong> 開頭（非顯示名稱），方便核對會員身分</div>
-          <div class="field-error" id="errHandle">YouTube Handle 必須以 @ 開頭且長度至少 3 個字元</div>
+          <input type="text" id="inputHandle" placeholder="例如：@hikaru_yt 或 @山田太郎" required />
+          <div class="field-hint">請務必以 <strong>@</strong> 開頭（非顯示名稱），支援日文、中文、英文與符號，方便核對會員身分</div>
+          <div class="field-error" id="errHandle">請輸入有效的 YouTube Handle（以 @ 開頭，可含中／日／英文字母、數字、._-）</div>
         </div>
 
         <div class="field">
@@ -277,7 +277,7 @@
               <button type="button" class="btn-primary" id="pickImageBtn">📷 選擇會員截圖</button>
             </div>
             <input type="file" id="inputImageFile" class="file-input-hidden" accept="image/*" />
-            
+
             <div class="preview-container" id="previewContainer">
               <img id="previewImg" class="preview-img" alt="會員截圖預覽" />
               <div class="preview-meta">
@@ -312,9 +312,7 @@
   <div class="toast" id="toast">已送出</div>
 
   <script>
-    // 已幫你填入你的 Google Apps Script 網頁應用程式網址
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWw5SYS81FmPeFBPRJvLyWw4XNjU1jUFbqiik6HMWxuLsKuYJUU_8vdlXMouI4uiBvVA/exec";
-
     const STORAGE_KEY_SETTINGS = "LUCIDA_DRAW_FORM_SETTINGS_V2";
 
     const state = {
@@ -455,7 +453,7 @@
       let valid = true;
       if (!name) { els.inputName.classList.add("invalid"); els.errName.classList.add("show"); valid = false; }
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { els.inputEmail.classList.add("invalid"); els.errEmail.classList.add("show"); valid = false; }
-      if (!/^@[\w.-]{2,30}$/.test(handle)) { els.inputHandle.classList.add("invalid"); els.errHandle.classList.add("show"); valid = false; }
+      if (!/^@[\p{L}\p{N}._-]{2,30}$/u.test(handle)) { els.inputHandle.classList.add("invalid"); els.errHandle.classList.add("show"); valid = false; }
 
       if (!valid) { showToast("請修正紅框標示的欄位後再送出"); return; }
 
@@ -473,7 +471,6 @@
       };
 
       try {
-        // 使用 text/plain 避免 Google Apps Script 的 CORS 預檢錯誤
         const response = await fetch(SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
