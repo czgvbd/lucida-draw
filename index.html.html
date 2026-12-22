@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>露熙妲會員專屬抽獎登記表單</title>
+  <style>
+    :root {
+      --bg-gradient: radial-gradient(circle at top center, #1e293b 0%, #0f172a 65%, #020617 100%);
+      --panel-bg: rgba(30, 41, 59, 0.78);
+      --panel-border: rgba(148, 163, 184, 0.18);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #f59e0b;
+      --primary: #6366f1;
+      --primary-hover: #818cf8;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 16px;
+      --shadow: 0 18px 40px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 40px;
+    }
+
+    .app-container { width: 100%; max-width: 640px; }
+
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 20px 22px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+
+    .title-display {
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #fde68a, #f59e0b, #fb7185);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .subtitle-display { font-size: 0.92rem; color: var(--text-muted); margin-top: 4px; }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: var(--radius);
+      padding: 26px 24px;
+      backdrop-filter: blur(12px);
+      box-shadow: var(--shadow);
+    }
+
+    .form-header { text-align: center; margin-bottom: 22px; }
+    .form-header h2 { font-size: 1.35rem; font-weight: 800; color: #fde68a; margin-bottom: 6px; }
+    .form-header p { font-size: 0.9rem; color: var(--text-muted); }
+
+    .field { margin-bottom: 18px; }
+    label { display: block; font-size: 0.88rem; font-weight: 600; color: #e2e8f0; margin-bottom: 6px; }
+    .required-mark { color: #fb7185; margin-left: 3px; }
+    .field-hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 5px; line-height: 1.45; }
+    .field-error { font-size: 0.8rem; color: #fca5a5; margin-top: 5px; display: none; }
+    .field-error.show { display: block; }
+
+    input[type="text"], input[type="email"] {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 11px;
+      color: var(--text-main);
+      padding: 12px 14px;
+      font-size: 0.96rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input[type="text"]:focus, input[type="email"]:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.2);
+    }
+
+    input.invalid { border-color: var(--danger); box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18); }
+
+    .upload-box {
+      border: 1.5px dashed rgba(245, 158, 11, 0.45);
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 10px;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+    }
+    .upload-box:hover {
+      border-color: var(--accent);
+      background: rgba(15, 23, 42, 0.85);
+    }
+    .upload-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .file-input-hidden { display: none; }
+    .preview-container {
+      display: none;
+      margin-top: 12px;
+      position: relative;
+      background: rgba(2, 6, 23, 0.6);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .preview-container.show { display: block; }
+    .preview-img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 8px;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .preview-meta {
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      padding: 11px 16px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background-color 0.2s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-size: 0.9rem;
+    }
+    button:active:not(:disabled) { transform: scale(0.97); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #fff;
+      font-size: 1.05rem;
+      padding: 14px 24px;
+      border-radius: 999px;
+      box-shadow: 0 10px 24px rgba(245, 158, 11, 0.35);
+      margin-top: 8px;
+    }
+
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-ghost {
+      background: rgba(148, 163, 184, 0.15);
+      color: var(--text-main);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+    }
+    .btn-ghost:hover:not(:disabled) { background: rgba(148, 163, 184, 0.25); }
+
+    .btn-danger-sm {
+      background: rgba(239, 68, 68, 0.2);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 8px;
+    }
+
+    .status-box {
+      display: none;
+      text-align: center;
+      padding: 36px 24px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 18px;
+    }
+    .status-box.show { display: block; animation: popIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .status-box.locked { border-color: rgba(245, 158, 11, 0.45); }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.92); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .status-emoji { font-size: 3.4rem; margin-bottom: 10px; }
+    .status-box h3 { font-size: 1.5rem; color: #6ee7b7; margin-bottom: 8px; }
+    .status-box.locked h3 { color: #fde68a; }
+    .status-box p { color: var(--text-muted); font-size: 0.94rem; margin-bottom: 18px; }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(245, 158, 11, 0.55);
+      padding: 10px 22px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 100;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header>
+      <h1 class="title-display">露熙妲會員專屬抽獎登記</h1>
+      <div class="subtitle-display">一人限填一次，送出後資料與截圖將自動加密傳送至後台</div>
+    </header>
+
+    <main class="panel">
+      <div class="form-header" id="formHeader">
+        <h2>填寫抽獎登記資料</h2>
+        <p>標示 <span class="required-mark">*</span> 為必填欄位，送出前請確認 YouTube Handle 是否正確。</p>
+      </div>
+
+      <form id="registerForm" novalidate>
+        <div class="field">
+          <label for="inputName">1. 姓名 / 暱稱 <span class="required-mark">*</span></label>
+          <input type="text" id="inputName" placeholder="例如：小光" autocomplete="name" required />
+          <div class="field-error" id="errName">請輸入您的姓名或暱稱</div>
+        </div>
+
+        <div class="field">
+          <label for="inputEmail">2. Email <span class="required-mark">*</span></label>
+          <input type="email" id="inputEmail" placeholder="例如：hikaru@example.com" autocomplete="email" required />
+          <div class="field-hint">用於防重複登記與中獎通知</div>
+          <div class="field-error" id="errEmail">請輸入有效的 Email 格式</div>
+        </div>
+
+        <div class="field">
+          <label for="inputHandle">3. YouTube Handle <span class="required-mark">*</span></label>
+          <input type="text" id="inputHandle" placeholder="例如：@hikaru_yt" required />
+          <div class="field-hint">請務必以 <strong>@</strong> 開頭（非顯示名稱），方便核對會員身分</div>
+          <div class="field-error" id="errHandle">YouTube Handle 必須以 @ 開頭且長度至少 3 個字元</div>
+        </div>
+
+        <div class="field">
+          <label for="inputScreenshot">4. 會員截圖上傳與檔名 / 備註（選填）</label>
+          <div class="upload-box">
+            <div style="font-size: 0.86rem; color: #cbd5e1;">選擇截圖後，按下方「送出抽獎登記」即會自動上傳至專屬雲端</div>
+            <div class="upload-actions">
+              <button type="button" class="btn-primary" id="pickImageBtn">📷 選擇會員截圖</button>
+            </div>
+            <input type="file" id="inputImageFile" class="file-input-hidden" accept="image/*" />
+            
+            <div class="preview-container" id="previewContainer">
+              <img id="previewImg" class="preview-img" alt="會員截圖預覽" />
+              <div class="preview-meta">
+                <span id="previewFileName"></span>
+                <button type="button" class="btn-danger-sm" id="removeImageBtn">移除圖片</button>
+              </div>
+            </div>
+          </div>
+
+          <input type="text" id="inputScreenshot" placeholder="例如：member_01.png 或備註說明（選圖後會自動填入檔名）" />
+          <div class="field-hint">支援 PNG、JPG、WEBP 格式，建議單張不超過 5 MB 以確保上傳順暢。</div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">✅ 送出抽獎登記</button>
+      </form>
+
+      <div class="status-box" id="successBox">
+        <div class="status-emoji">🎉</div>
+        <h3>登記成功！</h3>
+        <p id="successSummary">您的抽獎登記資料與截圖已成功送出，祝您幸運中獎！</p>
+        <button type="button" class="btn-ghost" id="backToFormBtn">返回表單</button>
+      </div>
+
+      <div class="status-box locked" id="lockedBox">
+        <div class="status-emoji">🔒</div>
+        <h3>本裝置已完成登記</h3>
+        <p>為防止重複灌水，系統預設「本裝置限制只能登記一次」。<br />感謝您的參與！</p>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">已送出</div>
+
+  <script>
+    // 已幫你填入你的 Google Apps Script 網頁應用程式網址
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwWw5SYS81FmPeFBPRJvLyWw4XNjU1jUFbqiik6HMWxuLsKuYJUU_8vdlXMouI4uiBvVA/exec";
+
+    const STORAGE_KEY_SETTINGS = "LUCIDA_DRAW_FORM_SETTINGS_V2";
+
+    const state = {
+      limitOnePerDevice: true,
+      hasSubmitted: false,
+      imageBase64: "",
+      imageName: "",
+      imageType: ""
+    };
+
+    const els = {
+      formHeader: document.getElementById("formHeader"),
+      registerForm: document.getElementById("registerForm"),
+      inputName: document.getElementById("inputName"),
+      inputEmail: document.getElementById("inputEmail"),
+      inputHandle: document.getElementById("inputHandle"),
+      inputScreenshot: document.getElementById("inputScreenshot"),
+      pickImageBtn: document.getElementById("pickImageBtn"),
+      inputImageFile: document.getElementById("inputImageFile"),
+      previewContainer: document.getElementById("previewContainer"),
+      previewImg: document.getElementById("previewImg"),
+      previewFileName: document.getElementById("previewFileName"),
+      removeImageBtn: document.getElementById("removeImageBtn"),
+      errName: document.getElementById("errName"),
+      errEmail: document.getElementById("errEmail"),
+      errHandle: document.getElementById("errHandle"),
+      submitBtn: document.getElementById("submitBtn"),
+      successBox: document.getElementById("successBox"),
+      successSummary: document.getElementById("successSummary"),
+      backToFormBtn: document.getElementById("backToFormBtn"),
+      lockedBox: document.getElementById("lockedBox"),
+      toast: document.getElementById("toast")
+    };
+
+    function loadState() {
+      try {
+        const savedSettings = localStorage.getItem(STORAGE_KEY_SETTINGS);
+        if (savedSettings) {
+          const s = JSON.parse(savedSettings);
+          if (typeof s.limitOnePerDevice === "boolean") state.limitOnePerDevice = s.limitOnePerDevice;
+          if (typeof s.hasSubmitted === "boolean") state.hasSubmitted = s.hasSubmitted;
+        }
+      } catch (e) {}
+    }
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(STORAGE_KEY_SETTINGS, JSON.stringify({
+          limitOnePerDevice: state.limitOnePerDevice,
+          hasSubmitted: state.hasSubmitted
+        }));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      setTimeout(() => els.toast.classList.remove("show"), 3000);
+    }
+
+    function clearImagePreview() {
+      els.inputImageFile.value = "";
+      els.previewImg.src = "";
+      els.previewFileName.textContent = "";
+      els.previewContainer.classList.remove("show");
+      state.imageBase64 = "";
+      state.imageName = "";
+      state.imageType = "";
+    }
+
+    els.pickImageBtn.addEventListener("click", () => els.inputImageFile.click());
+    els.inputImageFile.addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        showToast("請選擇圖片檔案（PNG / JPG / WEBP 等）");
+        els.inputImageFile.value = "";
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        showToast("圖片太大（超過 8 MB），請壓縮後再上傳");
+        els.inputImageFile.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        state.imageBase64 = ev.target.result;
+        state.imageName = file.name;
+        state.imageType = file.type;
+
+        els.previewImg.src = ev.target.result;
+        const sizeKB = (file.size / 1024).toFixed(1);
+        els.previewFileName.textContent = `已選擇：${file.name}（${sizeKB} KB）`;
+        els.previewContainer.classList.add("show");
+        if (!els.inputScreenshot.value.trim()) {
+          els.inputScreenshot.value = file.name;
+        }
+        showToast("截圖已準備好，送出表單即會自動上傳！");
+      };
+      reader.readAsDataURL(file);
+    });
+
+    els.removeImageBtn.addEventListener("click", () => {
+      clearImagePreview();
+      showToast("已移除截圖");
+    });
+
+    function updateLockUI(justSubmitted = false) {
+      if (justSubmitted) {
+        els.registerForm.style.display = "none";
+        els.formHeader.style.display = "none";
+        els.lockedBox.classList.remove("show");
+        els.successBox.classList.add("show");
+        return;
+      }
+      els.successBox.classList.remove("show");
+      if (state.limitOnePerDevice && state.hasSubmitted) {
+        els.registerForm.style.display = "none";
+        els.formHeader.style.display = "none";
+        els.lockedBox.classList.add("show");
+      } else {
+        els.registerForm.style.display = "block";
+        els.formHeader.style.display = "block";
+        els.lockedBox.classList.remove("show");
+      }
+    }
+
+    els.registerForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      [els.inputName, els.inputEmail, els.inputHandle].forEach((el) => el.classList.remove("invalid"));
+      [els.errName, els.errEmail, els.errHandle].forEach((el) => el.classList.remove("show"));
+
+      const name = els.inputName.value.trim();
+      const email = els.inputEmail.value.trim();
+      const handle = els.inputHandle.value.trim();
+      const screenshot = els.inputScreenshot.value.trim();
+
+      let valid = true;
+      if (!name) { els.inputName.classList.add("invalid"); els.errName.classList.add("show"); valid = false; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { els.inputEmail.classList.add("invalid"); els.errEmail.classList.add("show"); valid = false; }
+      if (!/^@[\w.-]{2,30}$/.test(handle)) { els.inputHandle.classList.add("invalid"); els.errHandle.classList.add("show"); valid = false; }
+
+      if (!valid) { showToast("請修正紅框標示的欄位後再送出"); return; }
+
+      els.submitBtn.disabled = true;
+      els.submitBtn.textContent = "⏳ 資料與截圖上傳中，請稍候...";
+
+      const payload = {
+        name,
+        email,
+        handle,
+        screenshot,
+        imageBase64: state.imageBase64,
+        imageName: state.imageName,
+        imageType: state.imageType
+      };
+
+      try {
+        // 使用 text/plain 避免 Google Apps Script 的 CORS 預檢錯誤
+        const response = await fetch(SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+
+        const result = await response.json();
+        if (result.status === "success") {
+          state.hasSubmitted = true;
+          saveSettings();
+          els.registerForm.reset();
+          clearImagePreview();
+          els.successSummary.textContent = `感謝「${name}」（${handle}）完成登記，您的資料與截圖已成功送達後台！`;
+          updateLockUI(true);
+          showToast("🎉 登記與上傳成功！");
+        } else {
+          showToast("上傳失敗：" + (result.message || "請稍後再試"));
+        }
+      } catch (err) {
+        showToast("連線失敗，請檢查網路狀態或確認 Apps Script 部署權限");
+        console.error(err);
+      } finally {
+        els.submitBtn.disabled = false;
+        els.submitBtn.textContent = "✅ 送出抽獎登記";
+      }
+    });
+
+    els.backToFormBtn.addEventListener("click", () => {
+      loadState();
+      updateLockUI(false);
+    });
+
+    window.onload = function () {
+      loadState();
+      updateLockUI(false);
+    };
+  </script>
+</body>
+</html>
